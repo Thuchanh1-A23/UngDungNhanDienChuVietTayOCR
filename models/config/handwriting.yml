@@ -1,0 +1,32 @@
+# Ghi đè cấu hình VietOCR cho model CHỮ VIẾT TAY (huấn luyện từ VietHTR-Line).
+# Dùng CHUNG cho train_handwriting.py (huấn luyện) và ocr_engine.py (suy luận):
+# kích thước ảnh lúc suy luận phải trùng lúc huấn luyện.
+dataset:
+    name: viethtr_line
+    data_root: ./data/viethtr/
+    train_annotation: annotation_train.txt
+    valid_annotation: annotation_val.txt
+    image_height: 32
+    image_min_width: 32
+    image_max_width: 768      # dòng tối đa 166 ký tự -> 512 là quá hẹp, dễ bị bóp chữ
+
+trainer:
+    batch_size: 32            # giảm còn 16 nếu hết VRAM
+    print_every: 200
+    valid_every: 2000
+    iters: 40000              # tinh chỉnh từ model có sẵn nên không cần 100k
+    export: ./models/viethtr.pth
+    checkpoint: ./checkpoint/viethtr_checkpoint.pth
+    log: ./train_viethtr.log
+    metrics: 2000             # số mẫu val dùng để tính độ chính xác khi huấn luyện
+
+optimizer:
+    max_lr: 0.00005           # nhỏ hơn mặc định (3e-4) vì đang tinh chỉnh, không train từ đầu
+    pct_start: 0.1
+
+aug:
+    image_aug: true
+    masked_language_model: false
+
+predictor:
+    beamsearch: false
