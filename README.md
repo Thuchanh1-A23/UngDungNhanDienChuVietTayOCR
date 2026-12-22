@@ -1,4 +1,4 @@
-# OCR-Web — Nhận diện văn bản tiếng Việt
+# CHỦ ĐỀ 14 – HỆ THỐNG CHUYỂN ĐỔI CHỮ VIẾT TAY VÀ TÀI LIỆU SANG VĂN BẢN (OCR TIẾNG VIỆT)
 
 Ứng dụng web (Python + Flask) chuyển **ảnh và PDF scan** thành văn bản tiếng Việt, chạy hoàn toàn trên máy của bạn.
 Hệ thống **tự nhận diện chữ in/đánh máy và chữ viết tay** theo từng dòng, giữ vị trí từng dòng trên ảnh để đối chiếu,
