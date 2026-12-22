@@ -166,3 +166,218 @@ button.aicount:hover, .aicount.active { border-color: #7c3aed; background: #f5f3
 .loginbox .switchmode { text-align: center; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 .loginbox .switchmode a { color: var(--primary); font-weight: 600; }
 .loginbox .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* 1. Hiển thị rõ khi điều hướng bằng bàn phím */
+.nav a:focus-visible,
+.brand-link:focus-visible,
+.fname:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* 2. Hạn chế tràn nội dung trong Grid */
+.layout2 > *,
+.review > * {
+    min-width: 0;
+}
+
+/* 3. Hạn chế tràn khi tên tài khoản quá dài */
+.userbox .who {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* 4. Hộp thoại tự cuộn khi màn hình thấp */
+.modal-box {
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-y: auto;
+}
+
+/* ==========================================
+   GIAO DIỆN MÁY TÍNH BẢNG VÀ ĐIỆN THOẠI
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    /* Điều chỉnh Header */
+    .header-inner {
+        gap: 12px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .brand-link {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .logo {
+        flex-shrink: 0;
+    }
+
+    /* Chia menu thành hai cột */
+    .nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        margin-left: 0;
+        gap: 6px;
+    }
+
+    .nav a {
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+    /* Khu vực quản lý tài khoản */
+    .userbox {
+        width: 100%;
+        margin-left: 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+    }
+
+    .userbox .who {
+        flex-basis: 100%;
+    }
+
+    .userbox button {
+        flex: 1 1 120px;
+        min-height: 44px;
+    }
+
+    /* Khoảng cách nội dung */
+    .page {
+        padding-top: 18px;
+        padding-bottom: 28px;
+    }
+
+    .page h1 {
+        font-size: 22px;
+    }
+
+    .layout2,
+    .review {
+        gap: 12px;
+    }
+
+    /* Bảng dữ liệu chỉ cuộn trong vùng bảng */
+    .tablewrap {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    /* Các nút chuyển tab */
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .tabs button {
+        flex: 1 1 auto;
+        min-height: 44px;
+    }
+
+    /* Hộp thoại */
+    .modal-actions {
+        flex-wrap: wrap;
+    }
+
+    .modal-actions button {
+        min-height: 44px;
+    }
+}
+
+/* ==========================================
+   ĐIỆN THOẠI MÀN HÌNH NHỎ
+   ========================================== */
+
+@media (max-width: 480px) {
+
+    .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .brand span {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .card {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    /* Bố cục chỉnh sửa dữ liệu OCR */
+    .fieldrow {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+    }
+
+    .fieldrow label {
+        grid-column: 1 / -1;
+    }
+
+    .field input,
+    .field select,
+    .field textarea,
+    .fieldrow .inp {
+        min-width: 0;
+        font-size: 16px;
+    }
+
+    textarea.big {
+        min-height: 240px;
+    }
+
+    /* Trang thống kê */
+    .kpis {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .kpi {
+        padding: 12px;
+    }
+
+    .kpi b {
+        font-size: 24px;
+    }
+
+    /* Giao diện đăng nhập */
+    .loginwrap {
+        padding: 12px;
+    }
+
+    .loginbox {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .loginbox h1 {
+        font-size: 22px;
+    }
+
+    /* Hộp thoại quản lý */
+    .modal {
+        padding: 10px;
+    }
+
+    .modal-box {
+        padding: 16px;
+    }
+
+    .modal-actions button {
+        flex: 1 1 100px;
+    }
+}
