@@ -470,7 +470,6 @@
       body.append("rotation", rotation);
       body.append("auto_orient", autoBox.checked ? "1" : "0");
       body.append("enhance", enhanceSel.value);
-      body.append("lang", $("langMode").value);
       body.append("reflow", reflowBox.checked ? "1" : "0");
       body.append("want_preview", "1");
       appendAdj(body);
@@ -979,7 +978,7 @@
     btn.disabled = true; btn.textContent = `Đang tạo ${fmt.toUpperCase()}...`;
     try {
       const body = { text: resultText.value, format: fmt, filename: baseName() };
-      if (fmt === "json" || fmt === "docx") {          // docx cần vị trí dòng để nối đoạn và căn lề
+      if (fmt === "json") {
         body.raw_text = original;
         body.lines = lineInfo.map((l, i) => ({ id: i, text: l.text, raw: l.raw, conf: l.conf, level: l.level, script: l.script, engine: l.engine, box: l.box }));
         body.confidence = confOf(lineInfo);
