@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="loginwrap">
+    <div class="loginbox">
+      <h1>📝 OCR Tiếng Việt</h1>
+      <p class="sub" id="subtitle">Đăng nhập để sử dụng hệ thống</p>
+      <label class="field" id="fullNameRow" hidden>Họ và tên (không bắt buộc)<input type="text" id="fullName" autocomplete="name" maxlength="100"></label>
+      <label class="field">Tên đăng nhập<input type="text" id="username" autocomplete="username" autofocus></label>
+      <label class="field">Mật khẩu<input type="password" id="password" autocomplete="current-password"></label>
+      <label class="field" id="confirmRow" hidden>Nhập lại mật khẩu<input type="password" id="confirm" autocomplete="new-password"></label>
+      <div id="msg" class="alert error" role="alert" hidden></div>
+      <button type="button" id="loginBtn" class="btn-solid">Đăng nhập</button>
+      {% if allow_register %}
+      <p class="switchmode" id="switchLogin">Chưa có tài khoản? <a href="#" id="toRegister">Đăng ký</a></p>
+      <p class="switchmode" id="switchRegister" hidden>Đã có tài khoản? <a href="#" id="toLogin">Đăng nhập</a></p>
+      <p class="hint" id="registerHint" hidden>Tên đăng nhập 3–40 ký tự (chữ, số, . _ - @). Mật khẩu ít nhất 6 ký tự. Tài khoản mới có vai trò <b>Người dùng</b>; quản trị viên có thể nâng quyền sau.</p>
+      {% endif %}
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

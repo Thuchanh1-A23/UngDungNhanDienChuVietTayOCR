@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đánh giá mô hình OCR – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  {% include '_nav.html' %}
+  <main class="container wide page">
+    <h1>Đánh giá chất lượng mô hình OCR</h1>
+    <p class="sub">Dùng chính các tài liệu <b>đã duyệt</b> làm đáp án chuẩn (Ground Truth): so văn bản máy nhận dạng gốc với bản người duyệt xác nhận để tính CER/WER và độ chính xác của từng trường trích xuất.</p>
+    <div id="note" class="note info" hidden></div>
+    <div id="kpis" class="kpis"></div>
+    <section class="card"><h2>Theo loại tài liệu</h2>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>Loại</th><th class="num">Số mẫu</th><th class="num">CER (%)</th><th class="num">WER (%)</th></tr></thead><tbody id="typeBody"></tbody></table></div>
+    </section>
+    <section class="card"><h2>Độ chính xác trích xuất trường</h2>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>Trường</th><th class="num">Có đáp án</th><th class="num">Đúng</th><th class="num">Thiếu</th><th>Chính xác</th></tr></thead><tbody id="fieldBody"></tbody></table></div>
+      <p class="small muted">“Đúng” = giá trị tự trích xuất trùng khớp hoàn toàn với giá trị người duyệt xác nhận. “Thiếu” = máy không tìm thấy trường mà người duyệt có điền.</p>
+    </section>
+    <section class="card"><h2>Từng tài liệu đã duyệt</h2>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>Mã</th><th>Tên file</th><th>Loại</th><th class="num">Tin cậy OCR</th><th class="num">CER (%)</th><th class="num">WER (%)</th><th>Có sửa?</th></tr></thead><tbody id="docBody"></tbody></table></div>
+    </section>
+    <p class="small muted">Muốn đo trên bộ ảnh kiểm thử có sẵn đáp án (<code>eval_data/</code>), chạy <code>python evaluate.py</code> (xem README).</p>
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>
+</body>
+</html>

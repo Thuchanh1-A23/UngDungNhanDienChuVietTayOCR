@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch sử – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-role="{{ me.role }}">
+  {% include '_nav.html' %}
+  <main class="container wide page">
+    <h1>Lịch sử thao tác</h1>
+    <p class="sub">{% if me.role == 'user' %}Các thao tác của bạn và trên tài liệu của bạn: tải lên, nhận dạng, sửa, gửi duyệt, xuất file.{% else %}Toàn bộ thao tác trong hệ thống: tải lên, nhận dạng, sửa, duyệt, xuất file, tài khoản.{% endif %}</p>
+    <section class="card">
+      <div class="row">
+        <select id="action" class="sel" aria-label="Lọc theo thao tác"><option value="">Mọi thao tác</option></select>
+        {% if me.role != 'user' %}<input id="user" class="inp" placeholder="Tên đăng nhập…" aria-label="Lọc theo người dùng">{% endif %}
+        <input id="docId" class="inp" placeholder="Mã tài liệu…" inputmode="numeric" aria-label="Lọc theo mã tài liệu">
+        <button type="button" id="apply" class="btn-line">Lọc</button>
+        <span id="total" class="muted small"></span>
+      </div>
+      <div class="tablewrap">
+        <table class="grid">
+          <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Tài liệu</th><th>Chi tiết</th></tr></thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="empty" hidden>Chưa có hoạt động nào.</div>
+      <div class="row end"><button type="button" id="more" class="btn-line" hidden>Xem thêm</button></div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+</body>
+</html>
