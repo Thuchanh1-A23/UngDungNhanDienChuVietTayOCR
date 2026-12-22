@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duyệt và sửa – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-doc="{{ doc_id }}" data-role="{{ me.role }}">
+  {% include '_nav.html' %}
+  <main class="container wide page">
+    <div class="row">
+      <a href="/documents" class="btn-ghost">← Danh sách</a>
+      <h1 id="title" class="grow">Tài liệu</h1>
+      <span id="statusBadge"></span>
+    </div>
+    <p id="meta" class="sub"></p>
+    <div id="banner"></div>
+
+    <div class="review">
+      <section class="card panel" aria-label="Ảnh tài liệu">
+        <div class="row">
+          <div id="pager" class="pager" hidden>
+            <button type="button" id="prev" class="btn-tool" title="Trang trước">‹</button>
+            <span id="pageInfo"></span>
+            <button type="button" id="next" class="btn-tool" title="Trang sau">›</button>
+          </div>
+          <label class="optrow small"><input type="checkbox" id="showBoxes" checked> Hiện khung chữ</label>
+          <label class="optrow small"><input type="radio" name="imgkind" value="processed" checked> Ảnh máy đã xử lý</label>
+          <label class="optrow small"><input type="radio" name="imgkind" value="original"> Ảnh gốc</label>
+        </div>
+        <p class="legend small muted">Khung <b>xanh</b>: tin cậy cao · <b>vàng</b>: cần xem · <b>đỏ</b>: dễ sai. Bấm vào một khung để nhảy tới đúng dòng bên phải. (Với ảnh gốc, khung chữ không hiển thị vì ảnh có thể đã được xoay/cắt.)</p>
+        <div id="imgBox" class="imgwrap">
+          <img id="pageImg" alt="Ảnh trang tài liệu">
+          <svg id="boxLayer" class="hitlayer" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div id="pageNotes" class="small muted"></div>
+      </section>
+
+      <section class="card" aria-label="Văn bản và trường trích xuất">
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabText" class="on" role="tab">Văn bản</button>
+          <button type="button" id="tabFields" role="tab" title="Tùy chọn: chỉ dùng khi tài liệu thuộc một mẫu biểu cụ thể">Trường trích xuất (tùy chọn)</button>
+          <button type="button" id="tabLog" role="tab">Lịch sử</button>
+        </div>
+
+        <div id="paneText">
+          <div id="lineHint" class="linehint" hidden></div>
+          <textarea id="text" class="big" spellcheck="false" wrap="off" aria-label="Văn bản nhận dạng (có thể sửa)"></textarea>
+          <div class="row">
+            <button type="button" id="restore" class="btn-line">↩ Khôi phục bản OCR gốc</button>
+            <button type="button" id="copy" class="btn-line">📋 Sao chép</button>
+            <button type="button" id="aiBtn" class="btn-line btn-ai" title="AI rà soát TOÀN BỘ các dòng từ đầu đến cuối và đề xuất sửa (chỉ đề xuất, bạn quyết định)" hidden>🤖 Kiểm tra bằng AI</button>
+          </div>
+          <div id="aiPanel" class="aipanel" hidden></div>
+        </div>
+
+        <div id="paneFields" hidden>
+          <div class="row">
+            <label class="field grow" for="typeSel">Loại tài liệu<select id="typeSel"></select></label>
+            <button type="button" id="reextract" class="btn-line">🔄 Trích xuất lại từ văn bản</button>
+          </div>
+          <p class="small muted">Ô viền cam = đã sửa khác với kết quả tự động. Ô nét đứt = chưa tìm thấy, hãy nhập tay nếu có trong tài liệu.</p>
+          <div id="fieldList"></div>
+        </div>
+
+        <div id="paneLog" hidden><ul id="logList" class="timeline"></ul></div>
+
+        <hr>
+        <div id="reviewNote" hidden>
+          <label class="field" for="note">Ghi chú / lý do (bắt buộc khi từ chối)<textarea id="note" rows="2" maxlength="500"></textarea></label>
+        </div>
+        <div class="row">
+          <button type="button" id="save" class="btn-solid">💾 Lưu bản nháp</button>
+          <button type="button" id="submit" class="btn-line" hidden>📨 Gửi duyệt</button>
+          <button type="button" id="approve" class="btn-ok" hidden>✔ Duyệt (xác nhận)</button>
+          <button type="button" id="reject" class="btn-bad" hidden>✖ Từ chối</button>
+          <button type="button" id="reopen" class="btn-line" hidden>↺ Mở lại để sửa</button>
+          <button type="button" id="rerun" class="btn-line" hidden>🔍 Nhận dạng lại</button>
+          <button type="button" id="del" class="btn-bad" hidden>🗑 Xóa</button>
+        </div>
+        <div class="row">
+          <span class="muted small">Xuất:</span>
+          <button type="button" class="btn-line exp" data-fmt="txt">⬇ TXT</button>
+          <button type="button" class="btn-line exp" data-fmt="docx">⬇ DOCX</button>
+          <button type="button" class="btn-line exp" data-fmt="pdf">⬇ PDF</button>
+          <button type="button" class="btn-line exp" data-fmt="json">⬇ JSON</button>
+          <button type="button" class="btn-line exp" data-fmt="xlsx" title="Bảng tổng hợp (hữu ích khi xuất nhiều tài liệu một lô)">⬇ Excel</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/aireview.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/review.js') }}"></script>
+</body>
+</html>

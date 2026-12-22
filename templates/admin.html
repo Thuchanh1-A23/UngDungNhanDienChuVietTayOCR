@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-me="{{ me.id }}">
+  {% include '_nav.html' %}
+  <main class="container wide page">
+    <h1>Quản trị hệ thống</h1>
+    <p class="sub">Quản lý tài khoản, phân quyền 3 vai trò và mẫu trích xuất trường.</p>
+
+    <section class="card">
+      <h2>Tài khoản</h2>
+      <div class="row">
+        <input id="nuUser" class="inp" placeholder="Tên đăng nhập" autocomplete="off" aria-label="Tên đăng nhập mới">
+        <input id="nuName" class="inp" placeholder="Họ tên" autocomplete="off" aria-label="Họ tên">
+        <input id="nuPass" class="inp" type="password" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="new-password" aria-label="Mật khẩu">
+        <select id="nuRole" class="sel" aria-label="Vai trò"></select>
+        <button type="button" id="nuAdd" class="btn-solid">+ Thêm tài khoản</button>
+      </div>
+      <div class="tablewrap"><table class="grid">
+        <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Tạo lúc</th><th></th></tr></thead>
+        <tbody id="userBody"></tbody></table></div>
+      <p class="small muted">Quản trị viên: toàn quyền · Người dùng: tải lên, nhận dạng, sửa và gửi duyệt tài liệu của mình · Người duyệt: xem mọi tài liệu, duyệt/từ chối, xem đánh giá.</p>
+    </section>
+
+    <section class="card">
+      <h2>Mẫu trích xuất trường</h2>
+      <div class="row">
+        <select id="tplSel" class="sel" aria-label="Chọn mẫu"></select>
+        <button type="button" id="tplNew" class="btn-line">+ Mẫu mới</button>
+      </div>
+      <div class="row">
+        <label class="field" for="tplKey">Mã mẫu (a-z, 0-9, _)<input id="tplKey" class="inp" maxlength="30"></label>
+        <span id="tplBuiltin" class="muted small"></span>
+      </div>
+      <label class="field" for="tplJson">Định nghĩa (JSON)
+        <textarea id="tplJson" class="json" spellcheck="false"></textarea></label>
+      <details><summary>Cách viết mẫu</summary>
+        <div class="small muted">
+          <p><code>type</code>: <code>text</code> | <code>money</code> | <code>date</code> | <code>tax_code</code>. Mỗi trường có danh sách <code>rules</code>, luật đứng trước được ưu tiên.</p>
+          <p><code>{"kind":"label","labels":["tong cong"],"occurrence":-1}</code>: tìm dòng chứa nhãn (viết <b>không dấu, chữ thường</b>), lấy chữ sau nhãn; <code>occurrence</code> 1 = lần đầu, 2 = lần thứ hai, -1 = lần cuối.</p>
+          <p><code>{"kind":"regex","pattern":"so\\s*hd\\s*[:.]?\\s*(?P&lt;v&gt;\\d+)"}</code>: biểu thức chính quy chạy trên dòng đã bỏ dấu; nhóm <code>v</code> là giá trị.</p>
+          <p><code>detect</code>: từ khóa (không dấu) giúp tự nhận ra loại tài liệu.</p>
+        </div></details>
+      <label class="field" for="tplTest">Thử mẫu: dán đoạn văn bản OCR vào đây
+        <textarea id="tplTest" class="json" rows="6" spellcheck="false"></textarea></label>
+      <div id="tplMsg" class="alert" hidden></div>
+      <div class="row">
+        <button type="button" id="tplRun" class="btn-line">▶ Thử trích xuất</button>
+        <button type="button" id="tplSave" class="btn-solid">💾 Lưu mẫu</button>
+        <button type="button" id="tplDel" class="btn-bad">Xóa mẫu</button>
+      </div>
+      <div class="tablewrap"><table class="grid" id="tplResult" hidden><thead><tr><th>Trường</th><th>Giá trị tìm được</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>
