@@ -339,12 +339,14 @@ def api_pdf_open():
         with _pdfium_lock:
             try:
                 pdf = pdfium.PdfDocument(data)
+                n = len(pdf)
             except Exception:
                 raise BadUpload("Không đọc được file PDF (file hỏng hoặc có đặt mật khẩu).")
-            try:
-                n = len(pdf)
             finally:
-                pdf.close()
+                try:
+                    pdf.close()
+                except Exception:
+                    pass
         if n < 1:
             raise BadUpload("File PDF không có trang nào hợp lệ.")
         if n > MAX_OCR_PDF_PAGES:
