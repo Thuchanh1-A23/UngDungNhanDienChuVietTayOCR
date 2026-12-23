@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OCR Tiếng Việt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <noscript><p class="noscript">Trang này cần bật JavaScript để hoạt động.</p></noscript>
+  {% include '_nav.html' %}
+
+  <main class="container">
+    <section class="hero">
+      <h1>Nhận diện văn bản tiếng Việt</h1>
+    </section>
+
+    <section class="card">
+      <h2>Tải ảnh hoặc PDF lên</h2>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn ảnh hoặc PDF để tải lên">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <b>Kéo thả ảnh vào đây</b>
+        <span>hoặc <span class="link">chọn file từ máy tính</span></span>
+        <small>PNG • JPG • JPEG • WEBP • <b>PDF nhiều trang</b> (bản scan dạng ảnh) • hoặc dán ảnh bằng Ctrl+V</small>
+      </div>
+      <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf" hidden>
+
+      <div id="preview" class="preview" hidden>
+        <img id="previewImg" alt="Ảnh xem trước" hidden>
+        <div class="preview-info">
+          <span id="fileName"></span>
+          <span id="fileMeta" class="file-meta"></span>
+          <div id="pager" class="pager" role="group" aria-label="Chọn trang PDF để xem trước" hidden>
+            <button type="button" id="pagePrev" class="btn-tool" title="Trang trước">‹</button>
+            <span id="pageInfo" aria-live="polite"></span>
+            <button type="button" id="pageNext" class="btn-tool" title="Trang sau">›</button>
+          </div>
+          <button type="button" id="removeBtn" class="btn-ghost">Xóa và chọn file khác</button>
+        </div>
+      </div>
+      <div id="imgQuality" class="qbox" role="status" hidden></div>
+
+      <div id="imgTools" class="imgtools" hidden>
+        <div class="rotbar" role="group" aria-label="Xoay ảnh">
+          <button type="button" id="rotLeft" class="btn-tool" title="Xoay trái 90°">↺ Xoay trái</button>
+          <button type="button" id="rotRight" class="btn-tool" title="Xoay phải 90°">↻ Xoay phải</button>
+          <button type="button" id="rotReset" class="btn-tool" title="Về hướng ban đầu" hidden>Đặt lại hướng</button>
+          <span id="rotInfo" class="muted"></span>
+        </div>
+        <label id="pdfRow" class="optrow" hidden>Trang cần nhận diện
+          <input type="text" id="pageRange" class="rangeinput" placeholder="Tất cả (vd: 1-3, 5)" maxlength="60" autocomplete="off" aria-label="Phạm vi trang PDF">
+          <span id="pageTotal" class="muted"></span>
+        </label>
+        <label class="optrow"><input type="checkbox" id="autoOrient" checked> Tự nhận biết chiều chữ và chỉnh ảnh bị nghiêng</label>
+        <label class="optrow"><input type="checkbox" id="reflowText"> Nối các dòng cùng một đoạn thành đoạn văn <span class="muted"></label>
+        <label class="optrow">Xử lý ảnh trước khi nhận diện
+          <select id="enhanceMode">
+            <option value="auto">Tự động (khuyên dùng)</option>
+            <option value="strong">Tăng cường mạnh (bản scan đen trắng)</option>
+            <option value="off">Không xử lý</option>
+          </select>
+        </label>
+        <details id="adjustBox" class="adjust">
+          <summary>Chỉnh ảnh <span id="adjState" class="muted"></span></summary>
+          <p class="muted adjnote">Chỉ cần chỉnh khi kết quả nhận diện chưa tốt. Ảnh gốc được giữ nguyên.</p>
+          <div class="adjgrid">
+            <label class="slider">Độ sáng <output id="vBrightness">0</output><input type="range" id="adjBrightness" min="-100" max="100" step="5" value="0"></label>
+            <label class="slider">Tương phản <output id="vContrast">0</output><input type="range" id="adjContrast" min="-100" max="100" step="5" value="0"></label>
+            <label class="slider">Độ nét <output id="vSharpen">0</output><input type="range" id="adjSharpen" min="0" max="100" step="5" value="0"></label>
+            <label class="slider">Xoay (độ) <output id="vAngle">0°</output><input type="range" id="adjAngle" min="-15" max="15" step="0.5" value="0"></label>
+          </div>
+          <div class="adjrow">
+            <label class="optrow"><input type="checkbox" id="adjBw"> Chuyển đen trắng</label>
+            <label class="optrow"><input type="checkbox" id="adjInvert"> Chữ sáng trên nền tối</label>
+            <button type="button" id="adjReset" class="btn-tool" disabled>Đặt lại</button>
+          </div>
+          <div id="adjPreviewBox" class="adjpreview" hidden>
+            <div class="adjcap">Ảnh sau khi chỉnh <span id="adjBusy" class="muted"></span></div>
+            <img id="adjImg" alt="Ảnh sau khi chỉnh">
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Nhận diện văn bản</h2>
+      <div class="actions">
+        <button type="button" id="ocrBtn" class="btn-primary" disabled>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="ocrBtnText">🔍 Nhận diện chữ</span>
+        </button>
+        <button type="button" id="cancelBtn" class="btn-cancel" title="Dừng và giữ lại kết quả các trang đã xong" hidden>⏹ Dừng</button>
+      </div>
+      <div id="status" class="status idle" role="status" aria-live="polite">Chưa có file</div>
+      <div id="progress" class="progress" role="progressbar" aria-label="Tiến trình nhận diện" hidden><div></div></div>
+      <div id="alert" class="alert" role="alert" hidden></div>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div id="summary" class="card summary"></div>
+      <div class="card">
+        <h3>Ảnh nhận diện <span id="resPageTag" class="muted"></span></h3>
+        <div id="resPager" class="pager" role="group" aria-label="Chọn trang kết quả" hidden>
+          <button type="button" id="resPrev" class="btn-tool" title="Trang trước">‹</button>
+          <span id="resInfo" aria-live="polite"></span>
+          <button type="button" id="resNext" class="btn-tool" title="Trang sau">›</button>
+        </div>
+        <div id="processedBox" class="processed first" hidden>
+          <div class="ovtools">
+            <label class="optrow"><input type="checkbox" id="showOverlay" checked> Hiện độ tin cậy trên ảnh</label>
+            <label class="optrow"><input type="checkbox" id="onlyBad"> Chỉ hiện dòng cần kiểm tra</label>
+            <span class="legend ovlegend"><span class="dot green"></span>≥ 90% <span class="dot yellow"></span>75–90% <span class="dot red"></span>&lt; 75% hoặc có từ nghi sai</span>
+          </div>
+          <div class="ovwrap">
+            <img id="processedImg" alt="Ảnh sau khi xử lý kèm độ tin cậy từng dòng">
+            <svg id="ovLayer" class="ovlayer" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <p class="muted ovnote">Mỗi khung là một dòng chữ máy đã đọc, kèm % độ tin cậy. Bấm vào khung để chọn dòng đó trong ô chỉnh sửa. Ảnh này là ảnh sau khi xử lý (xoay/chỉnh nghiêng nếu có) nên tọa độ khớp với chữ máy đã đọc.</p>
+          <ul id="processedNotes" class="procnotes"></ul>
+        </div>
+        <div class="processed origbox">
+          <h3>Ảnh gốc</h3>
+          <img id="resultImg" alt="Ảnh gốc">
+          <div id="pageQuality" class="pagechips"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Kết quả nhận diện <span id="editedBadge" class="badge" hidden>Đã chỉnh sửa</span></h3>
+        <div class="viewtabs" role="tablist" aria-label="Cách xem kết quả">
+          <button type="button" id="tabLayout" class="viewtab active" role="tab" aria-selected="true">Theo bố cục ảnh</button>
+          <button type="button" id="tabEdit" class="viewtab" role="tab" aria-selected="false">Chỉnh sửa văn bản</button>
+        </div>
+        <div id="layoutView" class="layoutview" role="tabpanel" aria-label="Kết quả trình bày theo bố cục trong ảnh"></div>
+        <p id="layoutHint" class="muted layouthint">Chữ được trình bày theo đúng vị trí trong ảnh: tiêu đề căn giữa, dòng thụt đầu dòng, tên tác giả căn phải. Bấm vào một dòng để sửa dòng đó.</p>
+        <textarea id="resultText" wrap="off" spellcheck="false" hidden aria-label="Nội dung nhận diện (có thể chỉnh sửa)"></textarea>
+        <div class="toolbar">
+          <button type="button" id="copyBtn" class="btn-secondary">📋 Sao chép văn bản</button>
+          <button type="button" id="aiBtn" class="btn-secondary btn-ai" title="AI rà soát TOÀN BỘ các dòng từ đầu đến cuối và đề xuất sửa lỗi OCR (chỉ đề xuất, bạn quyết định)">🤖 Kiểm tra bằng AI</button>
+          <button type="button" id="restoreBtn" class="btn-secondary">↩ Khôi phục kết quả OCR</button>
+          <button type="button" id="clearBtn" class="btn-secondary btn-danger">🗑 Xóa nội dung</button>
+          <span class="exportgrp" role="group" aria-label="Xuất kết quả">
+            <button type="button" data-export="txt" id="txtBtn" class="btn-secondary">⬇ TXT</button>
+            <button type="button" data-export="docx" id="docxBtn" class="btn-secondary">⬇ DOCX</button>
+            <button type="button" data-export="pdf" id="pdfBtn" class="btn-secondary">⬇ PDF</button>
+            <button type="button" data-export="json" id="jsonBtn" class="btn-secondary">⬇ JSON</button>
+          </span>
+        </div>
+        <div id="aiPanel" class="aipanel" hidden></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="footer">OCR Tiếng Việt · PaddleOCR + VietOCR (chữ in) + VietHTR (chữ viết tay)</footer>
+  <script src="{{ url_for('static', filename='js/aireview.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

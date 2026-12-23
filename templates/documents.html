@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý tài liệu – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-role="{{ me.role }}">
+  {% include '_nav.html' %}
+  <main class="container wide page">
+    <h1>Quản lý tài liệu</h1>
+    <p class="sub">Tải ảnh/PDF (nhiều file một lúc), nhận dạng hàng loạt, theo dõi trạng thái theo lô, gửi duyệt và xuất kết quả.</p>
+
+    {% if me.role in ('admin', 'user') %}
+    <section class="card uploadbox">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn ảnh hoặc PDF để tải lên">
+        <b>Kéo thả nhiều ảnh / PDF vào đây</b>
+        <span>hoặc <span class="link">chọn file từ máy tính</span></span>
+        <small>PNG • JPG • WEBP (≤ 10 MB) • PDF nhiều trang (≤ 20 MB, ≤ 50 trang) • tối đa 100 file mỗi lần</small>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".png,.jpg,.jpeg,.webp,.pdf" hidden>
+      <ul id="fileList" class="filelist"></ul>
+      <div id="uploadOpts" class="row" hidden>
+        <label class="field grow" for="batchName">Tên lô (tùy chọn)<input type="text" id="batchName" maxlength="100" placeholder="VD: Hóa đơn tháng 11"></label>
+        <label class="field" for="docType" title="Mặc định là văn bản chung. Chỉ chọn mẫu biểu cụ thể nếu bạn cần trích xuất trường thông tin.">Mẫu trích xuất (tùy chọn)<select id="docType"></select></label>
+        <label class="optrow"><input type="checkbox" id="autoOcr" checked> Nhận dạng ngay sau khi tải</label>
+        <button type="button" id="uploadBtn" class="btn-solid">⬆ Tải lên</button>
+        <button type="button" id="clearFiles" class="btn-ghost">Bỏ chọn</button>
+      </div>
+      <div id="upBar" class="barwrap" hidden><div></div></div>
+      <div id="upMsg" class="alert" hidden></div>
+    </section>
+    {% endif %}
+
+    <div class="layout2">
+      <aside class="card side">
+        <h3>Lô tài liệu</h3>
+        <ul id="batchList"></ul>
+      </aside>
+      <section class="card">
+        <div id="statusPills" class="pills"></div>
+        <div class="row">
+          <input type="search" id="search" class="inp grow" placeholder="Tìm theo tên file…" aria-label="Tìm theo tên file">
+          <select id="typeFilter" class="sel" aria-label="Lọc theo loại"></select>
+          <span id="queueInfo" class="muted small"></span>
+        </div>
+        <div class="row selbar">
+          <span id="selCount" class="muted small">Chưa chọn tài liệu nào</span>
+          <button type="button" id="ocrSel" class="btn-line" disabled>🔍 Nhận dạng</button>
+          <button type="button" id="submitSel" class="btn-line" disabled>📨 Gửi duyệt</button>
+          <button type="button" id="delSel" class="btn-bad" disabled>🗑 Xóa</button>
+          <span class="grow"></span>
+          <label class="optrow small"><input type="checkbox" id="onlyApproved"> Chỉ xuất bản đã duyệt</label>
+          <button type="button" class="btn-line exp" data-fmt="txt" disabled>⬇ TXT</button>
+          <button type="button" class="btn-line exp" data-fmt="docx" disabled>⬇ DOCX</button>
+          <button type="button" class="btn-line exp" data-fmt="pdf" disabled>⬇ PDF</button>
+          <button type="button" class="btn-line exp" data-fmt="json" disabled>⬇ JSON</button>
+          <button type="button" class="btn-line exp" data-fmt="xlsx" disabled title="Bảng tổng hợp cả lô">⬇ Excel</button>
+        </div>
+        <div class="tablewrap">
+          <table class="grid" id="docTable">
+            <thead><tr>
+              <th><input type="checkbox" id="checkAll" aria-label="Chọn tất cả"></th><th>Mã</th><th>Tên file</th><th>Lô</th><th>Loại</th>
+              <th>Trạng thái</th><th class="num">Trang</th><th class="num">Tin cậy</th><th>Người tải</th><th>Cập nhật</th><th></th>
+            </tr></thead>
+            <tbody id="docBody"></tbody>
+          </table>
+        </div>
+        <div id="listEmpty" class="empty" hidden>Chưa có tài liệu nào.</div>
+        <div class="row end"><span id="totalInfo" class="muted small"></span></div>
+      </section>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/documents.js') }}"></script>
+</body>
+</html>

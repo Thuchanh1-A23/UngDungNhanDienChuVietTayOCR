@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không có quyền – OCR Tiếng Việt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  {% include '_nav.html' %}
+  <main class="container wide page">
+    <div class="card"><h1>Không có quyền truy cập</h1><p>Vai trò <b>{{ user.role_label }}</b> không được dùng chức năng này. <a href="/documents">Về trang Tài liệu</a></p></div>
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>
