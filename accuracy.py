@@ -47,10 +47,14 @@ def edit_distance(a, b):
     Dùng thuật toán song song theo bit (Hyyrö) trên số nguyên Python: nhanh cả với văn bản hàng chục nghìn ký tự.
     """
     a, b = list(a), list(b)
-    while a and b and a[0] == b[0]:        # bỏ phần đầu/cuối giống nhau cho nhanh
-        a, b = a[1:], b[1:]
-    while a and b and a[-1] == b[-1]:
-        a, b = a[:-1], b[:-1]
+    # Bỏ phần đầu/cuối giống nhau cho nhanh. Chỉ dịch chỉ số rồi cắt MỘT lần (cắt từng phần tử sẽ tốn O(n²)).
+    start, end_a, end_b = 0, len(a), len(b)
+    while start < end_a and start < end_b and a[start] == b[start]:
+        start += 1
+    while end_a > start and end_b > start and a[end_a - 1] == b[end_b - 1]:
+        end_a -= 1
+        end_b -= 1
+    a, b = a[start:end_a], b[start:end_b]
     if not a or not b:
         return len(a) + len(b)
     if len(a) < len(b):
