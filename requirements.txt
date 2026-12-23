@@ -1,0 +1,20 @@
+# Cài đặt:  pip install -r requirements.txt
+# Python 3.10–3.12 (khuyến nghị)
+flask>=3.0
+pillow>=10.0
+numpy>=1.24
+# Có thể thay bằng opencv-python-headless nếu chạy trên máy chủ không có giao diện
+opencv-python>=4.8
+pyyaml>=6.0
+# Đọc chữ có sẵn trong PDF số (chỉ dùng để lấy Ground Truth, PDF không phải đầu vào OCR)
+pypdfium2>=4.0
+# Xuất kết quả ra file PDF (nếu thiếu, hệ thống tự dùng Pillow để vẫn xuất được)
+reportlab>=4.0
+# Xuất kết quả ra Word (.docx) và Excel (.xlsx)
+python-docx>=1.1
+openpyxl>=3.1
+# OCR: phát hiện vùng chữ (PaddleOCR) + đọc chữ tiếng Việt (VietOCR)
+paddleocr>=3.0
+onnxruntime>=1.17
+vietocr>=0.3.13
+torch>=2.0
