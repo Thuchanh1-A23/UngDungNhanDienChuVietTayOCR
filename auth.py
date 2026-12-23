@@ -19,8 +19,7 @@ import db
 bp = Blueprint("auth", __name__)
 
 DEFAULT_ADMIN_USER = "admin"
-DEFAULT_ADMIN_PASSWORD = os.environ.get("OCR_ADMIN_PASSWORD", "")   # trống: sinh ngẫu nhiên khi tạo tài khoản đầu tiên
-LEGACY_ADMIN_PASSWORD = "Admin@123"  # mật khẩu mặc định của bản cũ, chỉ dùng để nhắc người dùng đổi
+DEFAULT_ADMIN_PASSWORD = os.environ.get("OCR_ADMIN_PASSWORD", "Admin@123")
 MIN_PASSWORD_LEN = 6
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.@-]{3,40}$")
 
@@ -64,11 +63,9 @@ def ensure_secret_key(app):
 
 def ensure_default_admin():
     if db.q1("SELECT id FROM users LIMIT 1") is None:
-        password = DEFAULT_ADMIN_PASSWORD or secrets.token_urlsafe(12)
         db.run("INSERT INTO users(username,password_hash,full_name,role,active,created_at) VALUES(?,?,?,?,1,?)",
-               (DEFAULT_ADMIN_USER, generate_password_hash(password), "Quản trị viên", "admin", time.time()))
-        shown = "(lấy từ OCR_ADMIN_PASSWORD)" if DEFAULT_ADMIN_PASSWORD else password
-        print(f"[OCR-Web] Đã tạo tài khoản quản trị mặc định: {DEFAULT_ADMIN_USER} / {shown}  (hãy đổi mật khẩu sau khi đăng nhập)")
+               (DEFAULT_ADMIN_USER, generate_password_hash(DEFAULT_ADMIN_PASSWORD), "Quản trị viên", "admin", time.time()))
+        print(f"[OCR-Web] Đã tạo tài khoản quản trị mặc định: {DEFAULT_ADMIN_USER} / {DEFAULT_ADMIN_PASSWORD}  (hãy đổi mật khẩu sau khi đăng nhập)")
 
 
 def public_user(u):
@@ -224,8 +221,7 @@ def api_logout():
 @bp.get("/api/me")
 def api_me():
     u = current_user()
-    default_pw = u["username"] == DEFAULT_ADMIN_USER and any(
-        check_password_hash(u["password_hash"], p) for p in (DEFAULT_ADMIN_PASSWORD, LEGACY_ADMIN_PASSWORD) if p)
+    default_pw = u["username"] == DEFAULT_ADMIN_USER and check_password_hash(u["password_hash"], DEFAULT_ADMIN_PASSWORD)
     return jsonify(success=True, user=public_user(u), default_password=default_pw)
 
 

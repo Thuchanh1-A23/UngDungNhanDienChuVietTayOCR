@@ -1,0 +1,4 @@
+STT Họ và tên Điểm
+1 Trần Thị Bình 8,5
+2 Lê Văn Cường 7,0
+3 Phạm Thu Hà 9,0
