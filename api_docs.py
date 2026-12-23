@@ -20,7 +20,6 @@ import uuid
 from flask import Blueprint, jsonify, request, send_file
 
 import accuracy
-import auth
 import db
 import exporters
 import extract
@@ -354,7 +353,6 @@ def api_image(doc_id):
             resp.headers["Cache-Control"] = "private, max-age=60"
             return resp
     try:
-        from PIL import Image
         img = pipeline.page_image(doc, page).convert("RGB")
         img.thumbnail((1600, 1600))
         buf = io.BytesIO()
@@ -821,7 +819,6 @@ def api_export():
     except Exception:
         log.exception("Lỗi xuất %s", fmt)
         return fail("Không tạo được file xuất. Vui lòng thử lại.", 500)
-    ids_done = [it["id"] for it in items]
     for it in items:
         db.log_history(user, "export", it["id"], f"{fmt.upper()} – {name}" + ("" if it["confirmed"] else " (chưa xác nhận)"))
     resp = send_file(io.BytesIO(data), mimetype=mime, as_attachment=True, download_name=name)
