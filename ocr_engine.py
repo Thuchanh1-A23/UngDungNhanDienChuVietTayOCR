@@ -27,6 +27,7 @@ import yaml
 
 import input_advisor
 import layout as layout_mod
+import line_recovery
 import tables as tables_mod
 import punct
 import english
@@ -137,7 +138,6 @@ def load_handwriting_model(weights=None):
     global _hw_predictor
     with _models_lock:
         if _hw_predictor is None or weights:
-            from vietocr.tool.config import Cfg
             from vietocr.tool.predictor import Predictor
             w = weights or HW_WEIGHTS
             if not os.path.isfile(w):
@@ -204,9 +204,9 @@ DET_MAX_SIDE = int(os.environ.get("OCR_DET_MAX_SIDE", "1280"))   # phát hiện 
 DET_SMALL_TEXT = 14    # sau khi thu nhỏ mà dòng chữ cao dưới ngần này px (chữ nhỏ) -> phát hiện lại ở cỡ gốc để khỏi sót
 
 
-def _detect_raw(img_np, det_model):
+def _detect_raw(img_np, det_model, **params):
     boxes = []
-    for res in det_model.predict(img_np, batch_size=1):
+    for res in det_model.predict(img_np, batch_size=1, **params):
         polys = res.get('dt_polys', [])
         if polys is None:
             continue
@@ -219,6 +219,12 @@ def _detect_raw(img_np, det_model):
 
 
 def _detect(img_np, det_model):
+    """Phát hiện chữ; nếu còn sót nhiều nét mực thì dò lại (line_recovery.py)."""
+    boxes = _detect_once(img_np, det_model)
+    return line_recovery.recover(img_np, boxes, det_model, _detect_raw)
+
+
+def _detect_once(img_np, det_model):
     """
     Trả về danh sách hộp (4 điểm đã sắp trên-trái, trên-phải, dưới-phải, dưới-trái), bỏ hộp quá nhỏ.
     Bộ phát hiện chạy trên CPU rất tốn thời gian theo số điểm ảnh: ảnh lớn được thu nhỏ (DET_MAX_SIDE) trước khi phát hiện,
