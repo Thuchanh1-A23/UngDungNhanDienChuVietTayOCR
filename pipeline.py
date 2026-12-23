@@ -7,6 +7,7 @@ app.py gọi configure() để dùng CHUNG khóa với /api/ocr (model chỉ ch�
 """
 
 import base64
+import io
 import logging
 import os
 import queue
