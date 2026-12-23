@@ -205,7 +205,6 @@ def _merge_pairs(blobs):
 def erase(crop, blobs):
     """Xóa các cụm ký hiệu khỏi ảnh dòng (tô màu nền), trả về ảnh mới."""
     out = crop.copy()
-    h = crop.shape[0]
     ink = _ink(crop)
     bg = np.median(crop[~ink], axis=0) if (~ink).any() else np.array([255] * (crop.shape[2] if crop.ndim == 3 else 1))
     for b in blobs:
