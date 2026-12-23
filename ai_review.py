@@ -732,7 +732,7 @@ def review_all(lines, existing=None, progress=None, image_provider=None):
 
     pos = {l["i"]: n for n, l in enumerate(clean)}
     groups = [pending[k:k + CHUNK] for k in range(0, len(pending), CHUNK)]
-    used, failed, first_err, done_lines = set(), [], None, [0]
+    used, failed, done_lines = set(), [], [0]
     lock = threading.Lock()
     grounded_any = [False]
 
@@ -746,7 +746,7 @@ def review_all(lines, existing=None, progress=None, image_provider=None):
             err = None
         except AIError as e:
             got, err = {}, e
-        except Exception as e:   # lỗi bất ngờ ở một nhóm không được làm mất kết quả các nhóm khác
+        except Exception:   # lỗi bất ngờ ở một nhóm không được làm mất kết quả các nhóm khác
             log.exception("Lỗi khi kiểm tra một nhóm dòng")
             got, err = {}, AIError("Lỗi không xác định khi kiểm tra nhóm dòng này.")
         with lock:
