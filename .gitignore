@@ -1,3 +1,8 @@
 data/
 __pycache__/
 *.pyc
+
+# Môi trường ảo và file cấu hình cục bộ
+venv/
+.venv/
+.env
