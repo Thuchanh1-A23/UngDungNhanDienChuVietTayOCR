@@ -1,170 +1,37 @@
-
 <header class="header">
   <div class="container wide header-inner">
-
-    <!-- Logo và tên hệ thống -->
     <a class="brand-link" href="/documents">
       <div class="logo" aria-hidden="true">📝</div>
-      <div class="brand">
-        <strong>OCR Tiếng Việt</strong>
-        <span>Nhận dạng · Trích xuất · Duyệt · Xuất</span>
-      </div>
+      <div class="brand"><strong>OCR Tiếng Việt</strong><span>Nhận dạng · Trích xuất · Duyệt · Xuất</span></div>
     </a>
-
     {% if me %}
-
-
     <nav class="nav" aria-label="Điều hướng chính">
-
-      <a href="/documents"
-         class="{{ 'on' if active == 'documents' }}"
-         {% if active == 'documents' %}
-         aria-current="true"
-         {% endif %}>
-        Tài liệu
-      </a>
-
-      <a href="/"
-         class="{{ 'on' if active == 'quick' }}"
-         {% if active == 'quick' %}
-         aria-current="page"
-         {% endif %}>
-        Nhận dạng nhanh
-      </a>
-
-      <a href="/history"
-         class="{{ 'on' if active == 'history' }}"
-         {% if active == 'history' %}
-         aria-current="page"
-         {% endif %}>
-        Lịch sử
-      </a>
-
-      <!-- Phân quyền quản trị viên và người duyệt -->
-      {% if me.role in ('admin', 'reviewer') %}
-
-      <a href="/evaluation"
-         class="{{ 'on' if active == 'evaluation' }}"
-         {% if active == 'evaluation' %}
-         aria-current="page"
-         {% endif %}>
-        Đánh giá mô hình
-      </a>
-
-      {% endif %}
-
-      <!-- Phân quyền quản trị viên -->
-      {% if me.role == 'admin' %}
-
-      <a href="/admin"
-         class="{{ 'on' if active == 'admin' }}"
-         {% if active == 'admin' %}
-         aria-current="page"
-         {% endif %}>
-        Quản trị
-      </a>
-
-      {% endif %}
+      <a href="/documents" class="{{ 'on' if active == 'documents' }}">Tài liệu</a>
+      <a href="/" class="{{ 'on' if active == 'quick' }}">Nhận dạng nhanh</a>
+      <a href="/history" class="{{ 'on' if active == 'history' }}">Lịch sử</a>
+      {% if me.role in ('admin', 'reviewer') %}<a href="/evaluation" class="{{ 'on' if active == 'evaluation' }}">Đánh giá mô hình</a>{% endif %}
+      {% if me.role == 'admin' %}<a href="/admin" class="{{ 'on' if active == 'admin' }}">Quản trị</a>{% endif %}
     </nav>
-
-
-    <div class="userbox"
-         role="group"
-         aria-label="Tài khoản người dùng">
-
-      <span class="who" title="{{ me.username }}">
-        {{ me.full_name or me.username }}
-
-        <em class="rolechip role-{{ me.role }}">
-          {{ me.role_label }}
-        </em>
-      </span>
-
-
-      <button type="button"
-              id="pwBtn"
-              class="btn-ghost"
-              aria-haspopup="dialog"
-              aria-controls="pwDialog">
-        Đổi mật khẩu
-      </button>
-
-      <button type="button"
-              id="logoutBtn"
-              class="btn-ghost">
-        Đăng xuất
-      </button>
+    <div class="userbox">
+      <span class="who" title="{{ me.username }}">{{ me.full_name or me.username }} <em class="rolechip role-{{ me.role }}">{{ me.role_label }}</em></span>
+      <button type="button" id="pwBtn" class="btn-ghost">Đổi mật khẩu</button>
+      <button type="button" id="logoutBtn" class="btn-ghost">Đăng xuất</button>
     </div>
-
     {% endif %}
   </div>
 </header>
-
 {% if me %}
-
-<!-- Cảnh báo sử dụng mật khẩu mặc định -->
-<div id="pwBanner"
-     class="banner warn"
-     role="alert"
-     hidden>
-  Tài khoản quản trị đang dùng mật khẩu mặc định.
-  Hãy bấm “Đổi mật khẩu” để đổi ngay.
-</div>
-
-<!-- Hộp thoại đổi mật khẩu -->
+<div id="pwBanner" class="banner warn" role="alert" hidden>Tài khoản quản trị đang dùng mật khẩu mặc định. Hãy bấm “Đổi mật khẩu” để đổi ngay.</div>
 <div id="pwModal" class="modal" hidden>
-
-  <div id="pwDialog"
-       class="modal-box"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="pwTitle">
-
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
     <h3 id="pwTitle">Đổi mật khẩu</h3>
-
-    <label class="field">
-      Mật khẩu hiện tại
-      <input type="password"
-             id="pwOld"
-             autocomplete="current-password">
-    </label>
-
- 
-    <label class="field" for="pwNew">
-      Mật khẩu mới
-      <input type="password"
-             id="pwNew"
-             autocomplete="new-password"
-             aria-describedby="pwHint">
-    </label>
-
-    <small id="pwHint" class="muted">
-      Mật khẩu mới phải có ít nhất 6 ký tự.
-    </small>
-
- 
-    <div id="pwMsg"
-         class="alert"
-         role="alert"
-         hidden>
-    </div>
-
+    <label class="field">Mật khẩu hiện tại<input type="password" id="pwOld" autocomplete="current-password"></label>
+    <label class="field">Mật khẩu mới (từ 6 ký tự)<input type="password" id="pwNew" autocomplete="new-password"></label>
+    <div id="pwMsg" class="alert" hidden></div>
     <div class="modal-actions">
-
-      <button type="button"
-              id="pwCancel"
-              class="btn-ghost">
-        Hủy
-      </button>
-
-      <button type="button"
-              id="pwSave"
-              class="btn-solid">
-        Lưu
-      </button>
-
+      <button type="button" id="pwCancel" class="btn-ghost">Hủy</button>
+      <button type="button" id="pwSave" class="btn-solid">Lưu</button>
     </div>
   </div>
 </div>
-
 {% endif %}
